@@ -1,0 +1,11 @@
+__pycache__/
+*.h5
+*.hdf5
+DAPlankton
+.DS_Store
+.vscode/
+*.pth
+In_Distribution_Dataset/
+Out_Distribution_Dataset/
+Logs/
+*_Benchmark_Results/
