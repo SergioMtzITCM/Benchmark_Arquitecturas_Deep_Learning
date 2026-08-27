@@ -38,8 +38,8 @@ def evaluate_and_report(model: Union[ViTModel, MicroViTModel, MobileNetModel],
 
         outputs = model(images)
         preds = torch.argmax(outputs, dim = 1)
-        all_preds.extend(preds.cpu().numpy())
-        all_labels.extend(labels.cpu().numpy())
+        all_preds.extend(preds.view(-1).detach().cpu().numpy().tolist())
+        all_labels.extend(labels.view(-1).detach().cpu().numpy().tolist())
 
     # Mapeo Inverso: de índice [0, C-1] a la etiqueta original
     inverse_label_map = {v: k for k, v in label_map.items()}
