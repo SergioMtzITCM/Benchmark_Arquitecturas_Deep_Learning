@@ -68,7 +68,7 @@ class ClassificationTrainer:
             all_preds = []
             all_labels = []
             
-            pbar = tqdm(self.train_loader, desc = f"Época {epoch}/{self.epochs} [Train]", unit = "batch")
+            pbar = tqdm(self.train_loader, desc = f"Época {epoch}/{self.epochs} [Train]", unit = "batch", leave = False)
 
             for images, labels in pbar:
 
@@ -95,8 +95,8 @@ class ClassificationTrainer:
                 epoch_loss += loss.item()
                 
                 preds = torch.argmax(outputs, dim = 1)
-                all_preds.extend(preds.cpu().numpy())
-                all_labels.extend(labels.cpu().numpy())
+                all_preds.extend(preds.view(-1).detach().cpu().numpy().tolist())
+                all_labels.extend(labels.view(-1).detach().cpu().numpy().tolist())
 
                 import warnings
                 with warnings.catch_warnings():
@@ -161,12 +161,18 @@ class ClassificationTrainer:
 
             val_loss += loss.item()
             preds = torch.argmax(outputs, dim = 1)
-            all_preds.append(preds.cpu().numpy())
-            all_labels.append(labels.cpu().numpy())
+            all_preds.extend(preds.view(-1).detach().cpu().numpy().tolist())
+            all_labels.extend(labels.view(-1).detach().cpu().numpy().tolist())
 
         avg_loss = val_loss / len(self.val_loader)
         acc = accuracy_score(all_labels, all_preds)
         f1 = f1_score(all_labels, all_preds, average = "macro")
+
+        pbar.set_postfix({
+            "Loss": f"{avg_loss:.4f}", 
+            "Acc": f"{acc:.4f}", 
+            "F1": f"{f1:.4f}"
+        })
 
         return avg_loss, acc, f1
 
@@ -178,15 +184,17 @@ class ClassificationTrainer:
                          is_best: bool) -> None:
         """Saves a Model Checkpoint"""
 
+        unwrapped_model = self.model._orig_mod if hasattr(self.model, '_orig_mod') else self.model
+
         checkpoint = {
             "epoch": epoch,
-            "model_state_dict": self.model.state_dict(),
+            "model_state_dict": unwrapped_model.state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
             "lr_scheduler_state_dict": self.lr_scheduler.state_dict(),
             "scaler_state_dict": self.scaler.state_dict(),
             "val_loss": loss,
             "val_f1": f1,
-            "config": self.model.config
+            "config": getattr(unwrapped_model, "config", None)
         }
 
         # Save Latest

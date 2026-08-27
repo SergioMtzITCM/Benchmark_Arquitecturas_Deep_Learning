@@ -52,10 +52,11 @@ class _MyDataset(Dataset):
         real_h5_idx = int(self.df.iloc[idx]["h5_index"])
 
         # 3. Leer el Array de Numpy
-        image_np = self.images_dataset[idx]
+        image_np = self.images_dataset[real_h5_idx]
 
         # 3. Convertir a Tensor
         image_tensor = torch.from_numpy(image_np)
+        image_tensor = image_tensor.to(torch.float32)
 
         # 4. Extraer Etiqueta Original y Mapearla a una Continua
         orig_label = self.df.iloc[idx]["label"]

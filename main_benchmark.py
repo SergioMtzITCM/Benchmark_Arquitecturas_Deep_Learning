@@ -32,20 +32,20 @@ def main():
     # Configuración del Benchmark
     data_fractions = [1.0, 0.5, 0.25, 0.10, 0.05]
     seeds = [42, 183, 320, 543, 999]
-    base_save_dir = "./ViT_Benchmark_Results"
+    base_save_dir = "./MicroViT_Benchmark_Results"
 
     # Hiperparámetros Base
     EPOCHS = 50
-    BASE_LR = 2.5e-4
-    BETA_1 = 0.9
-    BETA_2 = 0.95
-    WEIGHT_DECAY = 0.02
+    BASE_LR = 7.5e-4 # ViT: 7.5e-4, CNN: 1e-3, MicroViT: 7.5e-4
+    BETA_1 = 0.9 # ViT: 0.9, CNN: 0.9, MicroViT: 0.9
+    BETA_2 = 0.999 # ViT: 0.95, CNN: 0.999, MicroViT: 0.999
+    WEIGHT_DECAY = 0.01 # ViT 0.05, CNN: 1e-4, MicroViT: 0.01
     MIN_LR = 1e-5
-    WARMUP_EPOCHS = 5
-    START_FACTOR = 0.15
+    WARMUP_EPOCHS = 5 # ViT: 5-7, CNN: 2-3, MicroViT: 5
+    START_FACTOR = 0.15 # ViT: 0.1, CNN: 0.2, MicroViT: 0.15
 
-    BATCH_SIZE = 8
-    NUM_WORKERS = 4
+    BATCH_SIZE = 192
+    NUM_WORKERS = 8
     PREFETCH_FACTOR = 3
 
     results = []
@@ -82,11 +82,12 @@ def main():
             num_classes = len(master_label_map)
 
             # 2. Inicializar Modelo
+            # ViT-Tiny
             vit_config = BaseConfig(
-                    hidden_size = 384,
+                    hidden_size = 192,
                     num_hidden_layers = 12,
-                    num_attention_heads = 6,
-                    intermediate_size = 1536,
+                    num_attention_heads = 3,
+                    intermediate_size = 768,
                     hidden_dropout_prob = 0.1,
                     attention_probs_dropout_prob = 0.1,
                     image_size = 224,
@@ -115,7 +116,7 @@ def main():
                     num_classes = num_classes
             )
 
-            model = ViTModel(vit_config) # <- Cambiar por modelo deseado
+            model = MicroViTModel(microvit_config) # <- Cambiar por modelo deseado
             model = torch.compile(model)
 
             # 3. Optimizador y LRScheduler
@@ -142,15 +143,16 @@ def main():
             trainer.train()
 
             # 6. Cargar el mejor modelo para evaluación
+            unwrapped_model = model._orig_mod if hasattr(model, "_orig_mod") else model
             best_ckpt = torch.load(os.path.join(run_dir, "checkpoints", "best_model.pth"))
-            model.load_state_dict(best_ckpt["model_state_dict"])
+            unwrapped_model.load_state_dict(best_ckpt["model_state_dict"])
 
             # 7. Evaluación y Reporte
             print("Evaluando en IDD Test...")
-            idd_acc, idd_f1 = evaluate_and_report(model, test_loader, master_label_map, device, run_dir, "IDD")
+            idd_acc, idd_f1 = evaluate_and_report(unwrapped_model, test_loader, master_label_map, device, run_dir, "IDD")
 
             print("Evaluando en ODD Test...")
-            odd_acc, odd_f1 = evaluate_and_report(model, ood_loader, master_label_map, device, run_dir, "ODD")
+            odd_acc, odd_f1 = evaluate_and_report(unwrapped_model, ood_loader, master_label_map, device, run_dir, "ODD")
 
             frac_metrics["idd_acc"].append(idd_acc)
             frac_metrics["idd_f1"].append(idd_f1)
