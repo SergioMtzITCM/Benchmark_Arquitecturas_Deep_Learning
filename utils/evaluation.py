@@ -38,8 +38,8 @@ def evaluate_and_report(model: Union[ViTModel, MicroViTModel, MobileNetModel],
 
         outputs = model(images)
         preds = torch.argmax(outputs, dim = 1)
-        all_preds.extend(preds.view(-1).detach().cpu().numpy().tolist())
-        all_labels.extend(labels.view(-1).detach().cpu().numpy().tolist())
+        all_preds.extend(preds.cpu().numpy())
+        all_labels.extend(labels.cpu().numpy())
 
     # Mapeo Inverso: de índice [0, C-1] a la etiqueta original
     inverse_label_map = {v: k for k, v in label_map.items()}
@@ -47,7 +47,7 @@ def evaluate_and_report(model: Union[ViTModel, MicroViTModel, MobileNetModel],
     target_names = [str(inverse_label_map[i]) for i in range(num_classes)]
 
     # 1. Classification Report
-    report_dict = classification_report(all_labels, all_preds, target_names = target_names)
+    report_dict = classification_report(all_labels, all_preds, target_names = target_names, output_dict = True)
     report_df = pd.DataFrame(report_dict).transpose()
     report_df.to_csv(os.path.join(save_dir, f"{prefix}_classification_report.csv"))
 

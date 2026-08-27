@@ -35,7 +35,7 @@ def main():
     base_save_dir = "./MicroViT_Benchmark_Results"
 
     # Hiperparámetros Base
-    EPOCHS = 50
+    EPOCHS = 3
     BASE_LR = 7.5e-4 # ViT: 7.5e-4, CNN: 1e-3, MicroViT: 7.5e-4
     BETA_1 = 0.9 # ViT: 0.9, CNN: 0.9, MicroViT: 0.9
     BETA_2 = 0.999 # ViT: 0.95, CNN: 0.999, MicroViT: 0.999
@@ -143,9 +143,19 @@ def main():
             trainer.train()
 
             # 6. Cargar el mejor modelo para evaluación
+            checkpoint_path = os.path.join(run_dir, "checkpoints", "best_model.pth")
+            best_ckpt = torch.load(checkpoint_path, map_location = device, weights_only = False)
+
+            raw_state_dict = best_ckpt["model_state_dict"]
+
+            clean_state_dict = {}
+            for key, value in raw_state_dict.items():
+                clean_key = key.replace("_orig_mod.", "")
+                clean_state_dict[clean_key] = value
+
             unwrapped_model = model._orig_mod if hasattr(model, "_orig_mod") else model
-            best_ckpt = torch.load(os.path.join(run_dir, "checkpoints", "best_model.pth"))
-            unwrapped_model.load_state_dict(best_ckpt["model_state_dict"])
+ 
+            unwrapped_model.load_state_dict(clean_state_dict, strict = True)
 
             # 7. Evaluación y Reporte
             print("Evaluando en IDD Test...")
@@ -189,59 +199,4 @@ if __name__ == "__main__":
 
 
 
-    # Base Config
-    config = BaseConfig(
-        hidden_size = 384,
-        num_hidden_layers = 12,
-        num_attention_heads = 6,
-        intermediate_size = 1536,
-        hidden_dropout_prob = 0.1,
-        attention_probs_dropout_prob = 0.1,
-        image_size = 224,
-        patch_size = 16,
-        num_channels = 3,
-        prediction_ratio = 0.65
-    )
-
     
-    # IJEPA Model
-    i_jepa_model = SIGReg_IJEPA(
-        config = config,
-        loss_type = "mse",
-        lambda_sigreg = 0.1
-    ).to(device)
-    i_jepa_model = torch.compile(i_jepa_model)
-
-    # Dataloaders
-    pretrain_dataloader, test_dataloader = get_pretrain_dataloaders(
-        pretrain_dir = "./Preprocessed_data/",
-        test_dir = "./Test_data_preprocessed/",
-        test_csv = "./Test_data_preprocessed/classes.csv",
-        batch_size = 192,
-        shuffle_train = True,
-        num_workers = 8
-    )
-
-    # Optimizer and LRScheduler
-    optimizer = AdamW(i_jepa_model.parameters(), lr = BASE_LR, betas = (BETA_1,
-                                                                        BETA_2), weight_decay = WEIGHT_DECAY)
-    warmup = LinearLR(optimizer, start_factor = START_FACTOR, total_iters = WARMUP_EPOCHS)
-    cosine = CosineAnnealingLR(optimizer, T_max = (EPOCHS - WARMUP_EPOCHS), eta_min = MIN_LR)
-    scheduler = SequentialLR(optimizer, schedulers = [warmup, cosine], milestones = [5])
-
-    # Trainer
-    trainer = SIGReg_IJEPA_Trainer(
-        model = i_jepa_model,
-        train_dataloader = pretrain_dataloader,
-        test_dataloader = test_dataloader,
-        optimizer = optimizer,
-        lr_scheduler = scheduler,
-        device = device,
-        epochs = EPOCHS,
-        save_dir = "Main_Pretrain_lambda01"
-    )
-
-    trainer.train()
-
-if __name__ == "__main__":
-    main()

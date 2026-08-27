@@ -68,7 +68,7 @@ class ClassificationTrainer:
             all_preds = []
             all_labels = []
             
-            pbar = tqdm(self.train_loader, desc = f"Época {epoch}/{self.epochs} [Train]", unit = "batch", leave = False)
+            pbar = tqdm(self.train_loader, desc = f"Época {epoch}/{self.epochs} [Train]", unit = "batch", leave = True)
 
             for images, labels in pbar:
 
@@ -76,7 +76,7 @@ class ClassificationTrainer:
                 self.optimizer.zero_grad()
 
                 # Forward Pass (AMP)
-                with autocast():
+                with torch.autocast(device_type = self.device.type):
                     outputs = self.model(images)
                     loss = self.criterion(outputs, labels)
 
@@ -151,11 +151,11 @@ class ClassificationTrainer:
         all_preds = []
         all_labels = []
 
-        pbar = tqdm(self.val_loader, desc=f"Época {epoch}/{self.epochs} [Val]", unit = "batch", leave = False)
+        pbar = tqdm(self.val_loader, desc=f"Época {epoch}/{self.epochs} [Val]", unit = "batch", leave = True)
 
         for images, labels in pbar:
             images, labels = images.to(self.device), labels.to(self.device)
-            with autocast():
+            with torch.autocast(device_type = self.device.type):
                 outputs = self.model(images)
                 loss = self.criterion(outputs, labels)
 
@@ -184,7 +184,8 @@ class ClassificationTrainer:
                          is_best: bool) -> None:
         """Saves a Model Checkpoint"""
 
-        unwrapped_model = self.model._orig_mod if hasattr(self.model, '_orig_mod') else self.model
+        # Extract the pure model
+        unwrapped_model = self.model._orig_mod if hasattr(self.model, "_orig_mod") else self.model
 
         checkpoint = {
             "epoch": epoch,
@@ -194,7 +195,7 @@ class ClassificationTrainer:
             "scaler_state_dict": self.scaler.state_dict(),
             "val_loss": loss,
             "val_f1": f1,
-            "config": getattr(unwrapped_model, "config", None)
+            "config": unwrapped_model.config.__dict__ if hasattr(unwrapped_model, "config") else None
         }
 
         # Save Latest
