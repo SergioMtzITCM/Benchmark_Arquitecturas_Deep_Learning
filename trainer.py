@@ -41,7 +41,7 @@ class ClassificationTrainer:
         self.criterion = nn.CrossEntropyLoss()
 
         # AMP
-        self.scaler = GradScaler()
+        self.scaler = torch.amp.GradScaler(device = device)
 
         # Metrics Traking
         self.history = {
@@ -164,15 +164,30 @@ class ClassificationTrainer:
             all_preds.extend(preds.view(-1).detach().cpu().numpy().tolist())
             all_labels.extend(labels.view(-1).detach().cpu().numpy().tolist())
 
+            current_loss = val_loss / (pbar.n + 1)
+            current_acc = accuracy_score(all_labels, all_preds)
+            current_f1 = f1_score(
+                all_labels,
+                all_preds,
+                average = "macro"
+            )
+    
+            pbar.set_postfix({
+                "Loss": f"{current_loss:.4f}",
+                "Acc": f"{current_acc:.4f}",
+                "F1": f"{current_f1:.4f}"
+            })
+
         avg_loss = val_loss / len(self.val_loader)
         acc = accuracy_score(all_labels, all_preds)
         f1 = f1_score(all_labels, all_preds, average = "macro")
 
-        pbar.set_postfix({
-            "Loss": f"{avg_loss:.4f}", 
-            "Acc": f"{acc:.4f}", 
-            "F1": f"{f1:.4f}"
-        })
+        tqdm.write(
+            f"Época {epoch}/{self.epochs} [Val] -> "
+            f"Loss: {avg_loss:.4f} | "
+            f"Acc: {acc:.4f} | "
+            f"F1: {f1:.4f}"
+        )
 
         return avg_loss, acc, f1
 

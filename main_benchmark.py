@@ -35,7 +35,7 @@ def main():
     base_save_dir = "./MicroViT_Benchmark_Results"
 
     # Hiperparámetros Base
-    EPOCHS = 3
+    EPOCHS = 30
     BASE_LR = 7.5e-4 # ViT: 7.5e-4, CNN: 1e-3, MicroViT: 7.5e-4
     BETA_1 = 0.9 # ViT: 0.9, CNN: 0.9, MicroViT: 0.9
     BETA_2 = 0.999 # ViT: 0.95, CNN: 0.999, MicroViT: 0.999
@@ -190,13 +190,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
-
-
-    
+ 
