@@ -12,10 +12,11 @@ from torch.utils.data import DataLoader
 from models.vit_core import ViTModel
 from models.microvit_core import MicroViTModel
 from models.mobilenet_core import MobileNetModel
+from models.resnet_core import ResNetModel
 
 
 @torch.no_grad()
-def evaluate_and_report(model: Union[ViTModel, MicroViTModel, MobileNetModel],
+def evaluate_and_report(model: Union[ViTModel, MicroViTModel, ResNetModel, MobileNetModel],
                         dataloader: DataLoader,
                         label_map: Dict[str, int],
                         device: torch.device,
@@ -58,6 +59,13 @@ def evaluate_and_report(model: Union[ViTModel, MicroViTModel, MobileNetModel],
 
     # 4. Matriz de Confusion
     cm = confusion_matrix(all_labels, all_preds, labels = present_labels)
+
+    # 4b. Guardar la matriz COMPLETA (conteos; filas = real, columnas = predicho; índices 0..C-1 = orden ascendente de la
+    #     etiqueta original) y las predicciones, para agregación entre semillas y para el material complementario.
+    cm_full = confusion_matrix(all_labels, all_preds, labels = np.arange(len(label_map)))
+    np.save(os.path.join(save_dir, f"{prefix}_confusion_matrix.npy"), cm_full)
+    np.savez_compressed(os.path.join(save_dir, f"{prefix}_predictions.npz"),
+                        y_true = np.asarray(all_labels), y_pred = np.asarray(all_preds))
 
     # 5. Ajuste dinámico de la figura según la cantidad de clases reales
     fig_size = max(10, len(present_labels) * 0.35)

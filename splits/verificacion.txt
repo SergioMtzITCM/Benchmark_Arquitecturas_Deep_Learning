@@ -1,0 +1,35 @@
+scikit-learn 1.6.1 | pandas 2.2.3 | numpy 1.25.2
+Imágenes IFCB: 51622 | clases: 31
+
+== val/test fijos entre fracciones (misma semilla) y sin fuga ==
+semilla 42: val/test constantes entre fracciones = True | fuga train-val-test = False
+semilla 183: val/test constantes entre fracciones = True | fuga train-val-test = False
+semilla 320: val/test constantes entre fracciones = True | fuga train-val-test = False
+semilla 543: val/test constantes entre fracciones = True | fuga train-val-test = False
+semilla 999: val/test constantes entre fracciones = True | fuga train-val-test = False
+
+== anidamiento de subconjuntos (5 ⊂ 10 ⊂ 25 ⊂ 50 ⊂ 100) por semilla ==
+semilla 42: anidado = [True, True, True, True] | fracción del subconjunto menor contenida en el mayor = [1.0, 1.0, 1.0, 1.0]
+semilla 183: anidado = [True, False, False, True] | fracción del subconjunto menor contenida en el mayor = [1.0, 0.942, 0.978, 1.0]
+semilla 320: anidado = [True, False, False, True] | fracción del subconjunto menor contenida en el mayor = [1.0, 0.968, 0.983, 1.0]
+semilla 543: anidado = [True, False, False, True] | fracción del subconjunto menor contenida en el mayor = [1.0, 0.945, 0.979, 1.0]
+semilla 999: anidado = [True, True, True, True] | fracción del subconjunto menor contenida en el mayor = [1.0, 1.0, 1.0, 1.0]
+
+== solapamiento entre semillas (primera fracción) ==
+semillas 42 vs 183: |val∩val|=1111 | |test∩test|=1163 | |train∩test(otra)|=5407
+semillas 42 vs 320: |val∩val|=1153 | |test∩test|=1137 | |train∩test(otra)|=5416
+semillas 42 vs 543: |val∩val|=1159 | |test∩test|=1179 | |train∩test(otra)|=5444
+semillas 42 vs 999: |val∩val|=1151 | |test∩test|=1189 | |train∩test(otra)|=5367
+semillas 183 vs 320: |val∩val|=1183 | |test∩test|=1135 | |train∩test(otra)|=5452
+semillas 183 vs 543: |val∩val|=1120 | |test∩test|=1172 | |train∩test(otra)|=5381
+semillas 183 vs 999: |val∩val|=1167 | |test∩test|=1155 | |train∩test(otra)|=5450
+semillas 320 vs 543: |val∩val|=1149 | |test∩test|=1199 | |train∩test(otra)|=5373
+semillas 320 vs 999: |val∩val|=1142 | |test∩test|=1153 | |train∩test(otra)|=5440
+semillas 543 vs 999: |val∩val|=1173 | |test∩test|=1160 | |train∩test(otra)|=5421
+
+== clases con pocas imágenes de entrenamiento ==
+fracción 1.0: mín. por clase (entre semillas) = 38; clases con <5 imágenes: {}
+fracción 0.5: mín. por clase (entre semillas) = 19; clases con <5 imágenes: {}
+fracción 0.25: mín. por clase (entre semillas) = 10; clases con <5 imágenes: {}
+fracción 0.1: mín. por clase (entre semillas) = 4; clases con <5 imágenes: {'Katablepharis_remigera': 4}
+fracción 0.05: mín. por clase (entre semillas) = 2; clases con <5 imágenes: {'Gymnodiniales': 2, 'Katablepharis_remigera': 2, 'Nitzschia_paleacea': 2, 'Chlorococcales': 3, 'Cyclotella_choctawhatcheeana': 4, 'Euglenophyceae': 4}

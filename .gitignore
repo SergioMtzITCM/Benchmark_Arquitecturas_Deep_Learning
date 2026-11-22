@@ -10,3 +10,4 @@ Out_Distribution_Dataset/
 Logs/
 *_Benchmark_Results/
 .ipynb_checkpoints/
+*.tar.*

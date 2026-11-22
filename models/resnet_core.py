@@ -9,6 +9,8 @@ class ResNetModel(nn.Module):
 
         self.config = config
 
+        self._output_shape = None
+
         # Load ResNet18 without pretrained weights (random initialization)
         model = models.resnet18()
 
@@ -26,8 +28,6 @@ class ResNetModel(nn.Module):
         # Pooling & Classifier Head
         self.pool = nn.AdaptiveAvgPool2d(1)
         self.classifier = nn.Linear(self.num_features, config.num_classes)
-
-        self._output_shape = None
 
     def _adapt_input_channels(self):
         """

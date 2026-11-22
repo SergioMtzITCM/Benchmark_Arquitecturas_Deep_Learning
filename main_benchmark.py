@@ -32,17 +32,17 @@ def main():
     # Configuración del Benchmark
     data_fractions = [1.0, 0.5, 0.25, 0.10, 0.05]
     seeds = [42, 183, 320, 543, 999]
-    base_save_dir = "./MicroViT_Benchmark_Results"
+    base_save_dir = "./ViT_Benchmark_Results"
 
     # Hiperparámetros Base
     EPOCHS = 30
     BASE_LR = 7.5e-4 # ViT: 7.5e-4, CNN: 1e-3, MicroViT: 7.5e-4
     BETA_1 = 0.9 # ViT: 0.9, CNN: 0.9, MicroViT: 0.9
-    BETA_2 = 0.999 # ViT: 0.95, CNN: 0.999, MicroViT: 0.999
-    WEIGHT_DECAY = 0.01 # ViT 0.05, CNN: 1e-4, MicroViT: 0.01
+    BETA_2 = 0.95 # ViT: 0.95, CNN: 0.999, MicroViT: 0.999
+    WEIGHT_DECAY = 0.05 # ViT 0.05, CNN: 1e-4, MicroViT: 0.01
     MIN_LR = 1e-5
-    WARMUP_EPOCHS = 5 # ViT: 5-7, CNN: 2-3, MicroViT: 5
-    START_FACTOR = 0.15 # ViT: 0.1, CNN: 0.2, MicroViT: 0.15
+    WARMUP_EPOCHS = 7 # ViT: 5-7, CNN: 2-3, MicroViT: 5
+    START_FACTOR = 0.1 # ViT: 0.1, CNN: 0.2, MicroViT: 0.15
 
     BATCH_SIZE = 192
     NUM_WORKERS = 8
@@ -116,7 +116,7 @@ def main():
                     num_classes = num_classes
             )
 
-            model = MicroViTModel(microvit_config) # <- Cambiar por modelo deseado
+            model = ViTModel(vit_config) # <- Cambiar por modelo deseado
             model = torch.compile(model)
 
             # 3. Optimizador y LRScheduler

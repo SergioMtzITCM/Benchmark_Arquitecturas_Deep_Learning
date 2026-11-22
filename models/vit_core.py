@@ -298,7 +298,7 @@ class ViTModel(nn.Module):
         x_patches = self.patch_embed(pixel_values)
         # Concat [CLS]
         x = torch.cat((cls_token, x_patches), dim = 1) # [B, 1 + N_patches, Dim]
-        x = self.pos_drop(x_patches)
+        x = self.pos_drop(x)
 
         # Compute RoPE 2D
         rope_cos_sin = self.rope(pixel_values)

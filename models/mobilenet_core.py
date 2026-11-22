@@ -21,6 +21,8 @@ class MobileNetModel(nn.Module):
         else:
             raise ValueError(f"Model '{config.model}' is not supported. Use 'V2', 'V3', 'V3-Large' or 'V3-Small'.")
 
+        self._output_shape = None
+
         # Extract only feature layers
         self.backbone = model.features
 
@@ -33,9 +35,7 @@ class MobileNetModel(nn.Module):
 
         # Pooling & Classifier Head
         self.pool = nn.AdaptiveAvgPool2d(1)
-        self.classifier = nn.Linear(self.num_features, config.num_channels)
-
-        self._output_shape = None
+        self.classifier = nn.Linear(self.num_features, config.num_classes)        
 
     def _adapt_input_channels(self):
         """
