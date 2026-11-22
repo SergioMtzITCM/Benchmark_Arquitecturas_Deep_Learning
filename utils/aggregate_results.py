@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""aggregate_results.py -- agrega los resultados YA GUARDADOS por el benchmark y genera lo que pide el Revisor 1.
+"""aggregate_results.py -- agrega los resultados YA GUARDADOS por el benchmark.
 
 Lee, por arquitectura, los archivos que main_benchmark.py/evaluation.py ya escriben:
     <raiz_arq>/Frac_<f>/Seed_<s>/IDD_classification_report.csv
@@ -7,7 +7,7 @@ Lee, por arquitectura, los archivos que main_benchmark.py/evaluation.py ya escri
 y, si existen (requieren el parche de evaluation.py descrito en el informe), tambien
     <raiz_arq>/Frac_<f>/Seed_<s>/IDD_confusion_matrix.npy  /  ODD_confusion_matrix.npy   (matriz 31x31 de CONTEOS; filas = real)
 
-No requiere torch. Salidas en --out:
+Salidas en --out:
     resultados_por_corrida.csv     100 corridas x 2 dominios: exactitud, F1 macro, exactitud balanceada (recall macro),
                                    exactitud estandarizada al prior de IFCB (suma_k pi_k * recall_k), n de prueba
     resumen_por_configuracion.csv  media, desviacion (ddof=0, como benchmark_summary.csv) y (ddof=1) por arquitectura x fraccion x dominio

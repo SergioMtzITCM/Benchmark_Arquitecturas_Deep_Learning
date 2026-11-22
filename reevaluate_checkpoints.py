@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """reevaluate_checkpoints.py -- re-evalua (solo inferencia) los best_model.pth ya guardados con evaluate_and_report PARCHEADO.
 
-*** NO PROBADO en el entorno de redaccion (no habia torch). Replica literalmente las construcciones de main_benchmark.py. ***
-Ejecutar desde la raiz del repositorio (donde estan models/, utils/, configs/) y despues de aplicar evaluation_patch.md.
-
 Uso:  python reevaluate_checkpoints.py --arch ViT --root ./ViT_Benchmark_Results
       (--arch in {ViT, MicroViT, MobileNetV2, ResNet-18}; repetir por arquitectura)
 
-Importante: el modelo reconstruido DEBE ser el mismo con el que se entreno (misma clase ViT/MicroViT/...); si el codigo del
-modelo cambio despues del entrenamiento (p. ej. se corrigio el ViT), load_state_dict(strict=True) fallara o, peor, las metricas
-no reproduciran las del articulo. Se compara la exactitud y el F1 macro re-evaluados con los guardados en *_classification_report.csv.
+Importante: el modelo reconstruido DEBE ser el mismo con el que se entreno (misma clase ViT/MicroViT/...). Se compara la exactitud y el F1 macro re-evaluados con los guardados en *_classification_report.csv.
 """
 import argparse
 import os

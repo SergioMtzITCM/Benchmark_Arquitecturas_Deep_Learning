@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""collect_environment.py -- imprime, en un solo bloque, los datos de entorno que el Revisor 1 pide para la Seccion 3.6.
+"""collect_environment.py -- imprime, en un solo bloque los datos de entorno. 
 
 Ejecutar EN EL EQUIPO DE ENTRENAMIENTO y DENTRO DEL ENTORNO (conda/venv) con el que se entreno:
     python collect_environment.py            # desde la raiz del repositorio del codigo (para obtener el commit)
-Copiar la salida en la Seccion 3.6 del articulo (y guardarla en el material complementario).
 
 Solo usa la biblioteca estandar; los paquetes que no encuentre los marca como "no instalado".
 """

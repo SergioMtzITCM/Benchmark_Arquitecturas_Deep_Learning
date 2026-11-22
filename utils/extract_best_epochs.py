@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """extract_best_epochs.py -- extrae, de los checkpoints ya guardados, la epoca seleccionada de cada corrida y los parametros reales del scheduler.
 
-*** NO PROBADO en el entorno de redaccion (no habia torch). Requiere torch (solo para leer los .pth; no usa GPU). ***
-
 trainer.py guarda, en <run>/checkpoints/best_model.pth y latest_checkpoint.pth, un diccionario con 'epoch', 'val_f1' y
 'lr_scheduler_state_dict'. Por tanto NO hace falta reentrenar ni re-evaluar:
   * epoca_seleccionada = best_model.pth['epoch'], val_f1_seleccionado = best_model.pth['val_f1']
@@ -16,7 +14,6 @@ Uso:
           MicroViT=./MicroViT_Benchmark_Results ViT=./ViT_Benchmark_Results --out ./analisis
 Salidas: epocas_seleccionadas.csv (una fila por corrida), epocas_seleccionadas_resumen.csv (mediana, min, max por arquitectura x fraccion)
          y scheduler_real.csv (parametros del scheduler por arquitectura; avisa si difieren entre corridas).
-Las curvas de aprendizaje de cada corrida ya existen como <run>/figures/training_metrics.png (trainer.py las grafica).
 """
 import argparse
 import os

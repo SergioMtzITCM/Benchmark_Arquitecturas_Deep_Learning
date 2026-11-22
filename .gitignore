@@ -11,3 +11,4 @@ Logs/
 *_Benchmark_Results/
 .ipynb_checkpoints/
 *.tar.*
+*.tar

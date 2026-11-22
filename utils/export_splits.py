@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""export_splits.py -- exporta y verifica las particiones del protocolo (Revisor 1, puntos de particiones/reproducibilidad).
+"""export_splits.py -- exporta y verifica las particiones del protocolo.
 
 Reproduce LITERALMENTE la lógica de utils/data.py (get_in_distribution_dataset): tres llamadas a
 sklearn.model_selection.train_test_split con random_state=semilla:
     1) train_size=0.7, stratify=label                    -> entrenamiento (100 %) / resto
     2) test_size=0.5, stratify=label sobre el resto      -> validación / prueba IDD
     3) si fracción < 1: train_size=fracción, stratify    -> submuestreo del entrenamiento
-y NO requiere torch ni las imágenes: solo el CSV de etiquetas (IDD_labels.csv).
 
 Salidas en --out:
   indices_seed<S>.csv        una fila por imagen IFCB: h5_index, label, species y banderas 0/1: val, test, train_100, train_50, ...

@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
 """count_params.py -- parametros entrenables de las cuatro configuraciones (rellena 'Parametros entrenables (M)' de las Tablas 5 y 6).
-
-*** NO PROBADO en el entorno de redaccion (no habia torch). Replica las configuraciones de main_benchmark.py. ***
-Ejecutar desde la raiz del repositorio. Opcional: FLOPs con fvcore/thop si estan instalados (aqui solo se cuentan parametros).
 """
 from configs.config import BaseConfig, MicroViTConfig, MobileNetConfig, ResNetConfig
 from models.microvit_core import MicroViTModel

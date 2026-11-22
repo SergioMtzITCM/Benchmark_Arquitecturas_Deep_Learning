@@ -17,7 +17,7 @@ Uso:
    python verify_lr_schedule.py --preset cnn            # 1e-3,  sf=0.2,  W=3  (W A CONFIRMAR)
    python verify_lr_schedule.py --base 1e-3 --sf 0.2 --warmup 3 --milestone 5
    python verify_lr_schedule.py --preset vit --milestone 7   # como habria sido con milestone = calentamiento
-Los valores de W de los presets son los de la Tabla del Anexo A y NO estan confirmados: use los de su main_benchmark.py.
+
 """
 import argparse
 import math
