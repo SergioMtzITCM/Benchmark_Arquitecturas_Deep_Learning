@@ -8,7 +8,7 @@ DAPlankton
 In_Distribution_Dataset/
 Out_Distribution_Dataset/
 Logs/
-*_Benchmark_Results/
+checkpoints/
 .ipynb_checkpoints/
 *.tar.*
 *.tar
