@@ -1,17 +1,6 @@
-"""extract_best_epochs.py (v2) -- extrae, de los checkpoints ya guardados, la epoca seleccionada de cada corrida y los
-parametros REALES del optimizador y del scheduler con que se entreno. No reentrena ni usa GPU; solo necesita torch para leer los .pth.
+"""extract_best_epochs.py -- extrae, de los checkpoints ya guardados, la epoca seleccionada de cada corrida y los
+parametros reales del optimizador y del scheduler con que se entreno.
 
-trainer.py guarda, en <run>/checkpoints/best_model.pth y latest_checkpoint.pth, un diccionario con 'epoch', 'val_f1',
-'optimizer_state_dict' y 'lr_scheduler_state_dict'. Por tanto:
-  * epoca_seleccionada = best_model.pth['epoch'], val_f1_seleccionado = best_model.pth['val_f1']
-  * del state_dict del SequentialLR de latest_checkpoint.pth se leen: milestones, LinearLR.total_iters (= WARMUP_EPOCHS),
-    start_factor, CosineAnnealingLR.T_max y eta_min, y base_lrs de cada sub-scheduler (= tasa base con que se construyo el calendario).
-  * NUEVO (v2): del optimizer_state_dict de latest_checkpoint.pth se leen, por grupo de parametros, initial_lr (tasa base),
-    betas, weight_decay, eps y amsgrad. Con ello se comprueban los comentarios de main_benchmark.py (tasa base, decaimiento de pesos y beta_2).
-
-NOTA sobre 'lr_tras_ultimo_paso' (antes 'lr_final'): es _last_lr del scheduler, es decir, la tasa DESPUES de la llamada 30 a scheduler.step().
-Esa tasa corresponderia a una epoca 31 que no se entrena. La tasa con la que se entreno la epoca 30 es la obtenida tras 29 llamadas
-(la imprime verify_lr_schedule.py).
 
 Uso:
    python extract_best_epochs.py --roots ResNet-18=./ResNet_Benchmark_Results MobileNetV2=./MobileNet_Benchmark_Results \
